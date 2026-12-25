@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>My Manga Shelf</title>
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#14161c;--cover:#2447d8;--on:#fff}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14161c;--ink:#f2f3f7;--cover:#5572f0;--on:#fff}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif;padding:calc(20px + env(safe-area-inset-top)) 16px 32px}
+h1{font-size:2rem;font-weight:900;margin-bottom:18px}
+#shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
+.vol{aspect-ratio:2/3;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);background:var(--cover) center/cover;color:var(--on);font:900 1.3rem system-ui;text-shadow:0 1px 4px #000;display:flex;align-items:end;padding:10px}
+#reader{position:fixed;inset:0;background:#000;color:#fff;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#reader[hidden]{display:none}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px}
+.bar button{background:none;color:#fff;border:1px solid #777;border-radius:6px;padding:8px 12px;font:inherit}
+#pages{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+.page{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;text-align:center}
+.page img{width:100%;height:100%;object-fit:contain}
+</style>
+</head>
+<body>
+<h1>My Manga Shelf</h1>
+<div id="shelf"></div>
+
+<div id="reader" hidden>
+  <div class="bar">
+    <button id="close">Close</button>
+    <span id="count"></span>
+    <button id="dir"></button>
+  </div>
+  <div id="pages"></div>
+</div>
+
+<script>
+// EDIT THIS: one line per volume.
+// Name your images v1-1.jpg, v1-2.jpg ... v2-1.jpg and so on.
+const volumes = [
+  {number: 1, pages: 8},
+  {number: 2, pages: 8},
+  {number: 3, pages: 8}
+];
+
+const $ = id => document.getElementById(id);
+const file = (v, p) => `v${v}-${p}.jpg`;
+let current, page = 1, rtl = true;
+
+volumes.forEach(v => {
+  const b = document.createElement('button');
+  b.className = 'vol';
+  b.textContent = 'Volume ' + v.number;
+  b.style.backgroundImage = `url(${file(v.number, 1)})`;
+  b.onclick = () => openVolume(v);
+  $('shelf').append(b);
+});
+
+function openVolume(v) {
+  current = v;
+  page = 1;
+  try { page = Number(localStorage.getItem('vol' + v.number)) || 1; } catch (e) {}
+  $('reader').hidden = false;
+  document.body.style.overflow = 'hidden';
+  draw();
+}
+
+function draw() {
+  const box = $('pages');
+  box.innerHTML = '';
+  box.dir = rtl ? 'rtl' : 'ltr';
+  for (let p = 1; p <= current.pages; p++) {
+    const d = document.createElement('div');
+    d.className = 'page';
+    const img = new Image();
+    img.loading = 'lazy';
+    img.alt = 'Page ' + p;
+    img.onerror = () => d.textContent = `Page ${p}: add ${file(current.number, p)}`;
+    img.src = file(current.number, p);
+    d.append(img);
+    box.append(d);
+  }
+  box.children[page - 1].scrollIntoView({inline: 'start', block: 'nearest'});
+  label();
+}
+
+function label() {
+  $('count').textContent = `${page} / ${current.pages}`;
+  $('dir').textContent = rtl ? 'Right to left' : 'Left to right';
+}
+
+$('pages').onscroll = e => {
+  const box = e.target;
+  if (!box.clientWidth) return;
+  page = Math.round(Math.abs(box.scrollLeft) / box.clientWidth) + 1;
+  label();
+  try { localStorage.setItem('vol' + current.number, page); } catch (err) {}
+};
+$('dir').onclick = () => { rtl = !rtl; draw(); };
+$('close').onclick = () => {
+  $('reader').hidden = true;
+  document.body.style.overflow = '';
+};
+</script>
+</body>
+</html>
