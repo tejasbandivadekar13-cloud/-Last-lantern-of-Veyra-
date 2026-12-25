@@ -36,15 +36,13 @@ h1{font-size:2rem;font-weight:900;margin-bottom:18px}
 
 <script>
 // EDIT THIS: one line per volume.
-// Name your images v1-1.jpg, v1-2.jpg ... v2-1.jpg and so on.
+// Name your images v1-1.png, v1-2.png ... v2-1.png and so on.
 const volumes = [
-  {number: 1, pages: 8},
-  {number: 2, pages: 8},
-  {number: 3, pages: 8}
+  {number: 1, pages: 42}
 ];
 
 const $ = id => document.getElementById(id);
-const file = (v, p) => `v${v}-${p}.jpg`;
+const file = (v, p) => `v${v}-${p}.png`;
 let current, page = 1, rtl = true;
 
 volumes.forEach(v => {
