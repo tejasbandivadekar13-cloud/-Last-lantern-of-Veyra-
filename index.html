@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>My Manga Shelf</title>
+<title>Last Lantern of Veyra</title>
 <style>
 :root{color-scheme:light;--bg:#fff;--ink:#14161c;--cover:#2447d8;--on:#fff}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14161c;--ink:#f2f3f7;--cover:#5572f0;--on:#fff}}
@@ -19,10 +19,28 @@ h1{font-size:2rem;font-weight:900;margin-bottom:18px}
 #pages{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
 .page{flex:0 0 100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;text-align:center}
 .page img{width:100%;height:100%;object-fit:contain}
+.stars{display:flex;margin-top:10px}
+.stars button{flex:1;background:none;border:0;color:var(--ink);font-size:1.7rem;padding:4px 0}
+.card .vol{width:100%}
+</style>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@900&display=swap" rel="stylesheet">
+<style>
+/* lantern night theme */
+:root{color-scheme:dark;--bg:#0b0a24;--ink:#ffd27a;--cover:#3a2470;--on:#fff}
+body{background:radial-gradient(circle at 50% 0,#ff9d3c55,transparent 45%),linear-gradient(#0b0a24,#2a1250 60%,#4a1638) fixed;color:#fff;min-height:100vh}
+h1{font:900 2.5rem/1.2 'Cinzel Decorative',serif;text-align:center;margin:12px 0 28px;background:linear-gradient(#fff4c2,#ffb340,#ff5e3a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px #ff9d3caa);animation:glow 3s ease-in-out infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 28px #ffb340)}}
+.vol{border:2px solid #ffd27a;border-radius:10px;box-shadow:0 0 22px #ff9d3c88}
+.stars button{color:#ffd27a;text-shadow:0 0 10px #ff9d3c}
+#embers{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
+#embers i{position:absolute;bottom:-10px;width:6px;height:6px;border-radius:50%;background:#ffc45c;box-shadow:0 0 12px 4px #ff8a2b;animation:rise linear infinite}
+@keyframes rise{to{transform:translate(30px,-110vh);opacity:0}}
+@media (prefers-reduced-motion:reduce){h1,#embers i{animation:none}}
 </style>
 </head>
 <body>
-<h1>My Manga Shelf</h1>
+<div id="embers"></div>
+<h1>Last Lantern of Veyra</h1>
 <div id="shelf"></div>
 
 <div id="reader" hidden>
@@ -45,13 +63,39 @@ const $ = id => document.getElementById(id);
 const file = (v, p) => `v${v}-${p}.png`;
 let current, page = 1, rtl = true;
 
+function stars(n) {
+  const row = document.createElement('div');
+  row.className = 'stars';
+  let score = 0;
+  try { score = Number(localStorage.getItem('rating' + n)) || 0; } catch (e) {}
+  const paint = () => [...row.children].forEach((s, i) => {
+    s.textContent = i < score ? '★' : '☆';
+    s.setAttribute('aria-pressed', i + 1 === score);
+  });
+  for (let i = 1; i <= 5; i++) {
+    const s = document.createElement('button');
+    s.setAttribute('aria-label', `Rate ${i} out of 5`);
+    s.onclick = () => {
+      score = i;
+      try { localStorage.setItem('rating' + n, i); } catch (e) {}
+      paint();
+    };
+    row.append(s);
+  }
+  paint();
+  return row;
+}
+
 volumes.forEach(v => {
   const b = document.createElement('button');
   b.className = 'vol';
   b.textContent = 'Volume ' + v.number;
   b.style.backgroundImage = `url(${file(v.number, 1)})`;
   b.onclick = () => openVolume(v);
-  $('shelf').append(b);
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.append(b, stars(v.number));
+  $('shelf').append(card);
 });
 
 function openVolume(v) {
@@ -99,6 +143,14 @@ $('close').onclick = () => {
   $('reader').hidden = true;
   document.body.style.overflow = '';
 };
+
+for (let i = 0; i < 18; i++) {
+  const e = document.createElement('i');
+  e.style.left = Math.random() * 100 + '%';
+  e.style.animationDuration = 7 + Math.random() * 8 + 's';
+  e.style.animationDelay = -Math.random() * 15 + 's';
+  $('embers').append(e);
+}
 </script>
 </body>
 </html>
